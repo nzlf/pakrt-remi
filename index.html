@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Remi Indonesia - Meja Custom</title>
+    <title>Pak RT Remi</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Font Inter -->
@@ -17,49 +18,69 @@
             overflow-x: hidden;
         }
 
-        .card-scroll::-webkit-scrollbar { height: 6px; }
-        .card-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.25); border-radius: 9999px; }
-        .card-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.35); border-radius: 9999px; }
+        .card-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .card-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 9999px;
+        }
+
+        .card-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.35);
+            border-radius: 9999px;
+        }
 
         .playing-card {
             transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
+
         .playing-card.selected {
             transform: translateY(-14px);
             box-shadow: 0 12px 20px rgba(250, 204, 21, 0.5), 0 0 0 3px #facc15;
             border-color: #facc15 !important;
             z-index: 20;
         }
+
         .playing-card.is-joker {
             background: linear-gradient(135deg, #fefce8 0%, #fef08a 60%, #fde047 100%);
             border-color: #eab308 !important;
         }
+
         .playing-card.takeable-discard {
             box-shadow: 0 0 0 2px #38bdf8, 0 4px 12px rgba(56, 189, 248, 0.45);
         }
 
         .card-back {
-            background: repeating-linear-gradient(
-                45deg,
-                #1e3a8a,
-                #1e3a8a 6px,
-                #1d4ed8 6px,
-                #1d4ed8 12px
-            );
+            background: repeating-linear-gradient(45deg,
+                    #1e3a8a,
+                    #1e3a8a 6px,
+                    #1d4ed8 6px,
+                    #1d4ed8 12px);
             border: 2px solid #f8fafc;
         }
 
         @keyframes pulseRing {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.65); }
-            50% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0); }
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.65);
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px rgba(250, 204, 21, 0);
+            }
         }
+
         .active-turn-badge {
             animation: pulseRing 1.8s infinite;
         }
     </style>
 </head>
+
 <body class="flex flex-col min-h-screen antialiased">
 
     <!-- Header & Status Bar -->
@@ -68,20 +89,25 @@
             <div class="flex items-center gap-2.5">
                 <span class="text-2xl">🃏</span>
                 <div>
-                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">Remi Indonesia</h1>
-                    <p id="jokerHeaderBadge" class="text-[11px] font-semibold text-amber-300 leading-tight">Joker Ronde Ini: -</p>
+                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">Pak RT Remi
+                    </h1>
+                    <p id="jokerHeaderBadge" class="text-[11px] font-semibold text-amber-300 leading-tight">Joker Ronde
+                        Ini: -</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2">
-                <select id="playerCountSelect" class="bg-black/50 border border-white/20 text-white text-xs sm:text-sm font-semibold rounded-lg px-2.5 py-1.5 outline-none focus:border-amber-400">
+                <select id="playerCountSelect"
+                    class="bg-black/50 border border-white/20 text-white text-xs sm:text-sm font-semibold rounded-lg px-2.5 py-1.5 outline-none focus:border-amber-400">
                     <option value="4" selected>4 Pemain (Max ambil 3)</option>
                     <option value="3">3 Pemain (Max ambil 2)</option>
                 </select>
-                <button id="btnResetScore" class="px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-amber-500/90 hover:bg-amber-400 text-slate-950 active:scale-95 transition">
+                <button id="btnResetScore"
+                    class="px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-amber-500/90 hover:bg-amber-400 text-slate-950 active:scale-95 transition">
                     Reset Poin
                 </button>
-                <button id="btnRestart" class="px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 active:scale-95 transition">
+                <button id="btnRestart"
+                    class="px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 active:scale-95 transition">
                     Main Baru
                 </button>
             </div>
@@ -89,9 +115,11 @@
 
         <!-- Status / Log Banner -->
         <div class="max-w-6xl mx-auto mt-2">
-            <div id="statusBar" class="w-full rounded-lg bg-black/45 border border-emerald-400/35 px-3 py-1.5 text-xs sm:text-sm font-medium text-amber-200 flex items-center justify-between gap-2">
+            <div id="statusBar"
+                class="w-full rounded-lg bg-black/45 border border-emerald-400/35 px-3 py-1.5 text-xs sm:text-sm font-medium text-amber-200 flex items-center justify-between gap-2">
                 <span id="statusText">Memulai meja Remi Indonesia...</span>
-                <span id="phaseBadge" class="shrink-0 px-2 py-0.5 rounded bg-emerald-800 text-[10px] sm:text-[11px] font-bold text-emerald-100 uppercase tracking-wider">Ambil</span>
+                <span id="phaseBadge"
+                    class="shrink-0 px-2 py-0.5 rounded bg-emerald-800 text-[10px] sm:text-[11px] font-bold text-emerald-100 uppercase tracking-wider">Ambil</span>
             </div>
         </div>
     </header>
@@ -109,19 +137,23 @@
             <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 items-start">
 
                 <!-- Kolom Kiri: Deck & Kartu Penentu Joker -->
-                <div class="flex md:flex-col items-center justify-center gap-4 bg-black/25 border border-white/10 rounded-xl p-3">
+                <div
+                    class="flex md:flex-col items-center justify-center gap-4 bg-black/25 border border-white/10 rounded-xl p-3">
                     <div class="flex items-center justify-center gap-4">
                         <div class="flex flex-col items-center">
                             <!-- Deck Tertutup -->
-                            <button id="deckBtn" class="card-back relative z-10 w-16 h-24 sm:w-[70px] sm:h-[100px] rounded-xl shadow-xl flex flex-col items-center justify-center text-white font-bold hover:scale-105 active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
+                            <button id="deckBtn"
+                                class="card-back relative z-10 w-16 h-24 sm:w-[70px] sm:h-[100px] rounded-xl shadow-xl flex flex-col items-center justify-center text-white font-bold hover:scale-105 active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
                                 <span id="deckCount" class="bg-black/70 px-2 py-0.5 rounded text-xs sm:text-sm">0</span>
-                                <span class="text-[9px] mt-1 bg-black/60 px-1.5 rounded text-amber-200 tracking-wider">DECK</span>
+                                <span
+                                    class="text-[9px] mt-1 bg-black/60 px-1.5 rounded text-amber-200 tracking-wider">DECK</span>
                             </button>
                             <span class="text-[11px] text-emerald-100/90 font-semibold mt-2">Ambil Deck</span>
                         </div>
                         <div class="flex flex-col items-center">
                             <!-- Kartu penentu Joker ditampilkan jelas di samping Deck -->
-                            <div id="jokerUnderDeck" class="relative z-10 flex items-center justify-center min-w-[64px] min-h-[96px]">
+                            <div id="jokerUnderDeck"
+                                class="relative z-10 flex items-center justify-center min-w-[64px] min-h-[96px]">
                                 <!-- Dirender JS -->
                             </div>
                             <span class="text-[11px] text-amber-300 font-bold mt-2">Kartu Joker</span>
@@ -129,10 +161,12 @@
                     </div>
 
                     <div class="text-center text-[11px] leading-snug text-amber-200/95 max-w-[180px]">
-                        <span class="inline-block px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 font-bold mb-1">
+                        <span
+                            class="inline-block px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 font-bold mb-1">
                             ★ JOKER = <span id="jokerRankText">-</span>
                         </span>
-                        <p class="text-[10px] text-slate-300">Semua 4 suit angka ini jadi Joker. Kartu ini tidak ikut dimainkan.</p>
+                        <p class="text-[10px] text-slate-300">Semua 4 suit angka ini jadi Joker. Kartu ini tidak ikut
+                            dimainkan.</p>
                     </div>
                 </div>
 
@@ -158,12 +192,14 @@
                     <h2 class="text-xs sm:text-sm font-bold text-emerald-100 uppercase tracking-wide">
                         Kombinasi Terbuka di Meja (Seri / Kembar)
                     </h2>
-                    <span id="mySeriBadge" class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/40">
+                    <span id="mySeriBadge"
+                        class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/40">
                         Kamu: Belum ada Seri
                     </span>
                 </div>
                 <div id="meldsArea" class="min-h-[78px] flex flex-wrap gap-2.5 items-start">
-                    <p class="text-xs text-white/40 italic w-full text-center py-4">Belum ada kombinasi yang diturunkan ke meja.</p>
+                    <p class="text-xs text-white/40 italic w-full text-center py-4">Belum ada kombinasi yang diturunkan
+                        ke meja.</p>
                 </div>
             </div>
         </section>
@@ -172,39 +208,48 @@
         <section class="bg-black/35 border border-white/15 rounded-2xl p-3 sm:p-4 shadow-xl">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <div class="flex items-center gap-2">
-                    <span id="playerTurnIndicator" class="px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold">
+                    <span id="playerTurnIndicator"
+                        class="px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold">
                         Giliran Kamu
                     </span>
                     <span class="text-xs text-emerald-100 font-medium">
-                        Kartu: <strong id="playerCardCount">0</strong> • Dipilih: <strong id="selectedCount" class="text-amber-300">0</strong>
+                        Kartu: <strong id="playerCardCount">0</strong> • Dipilih: <strong id="selectedCount"
+                            class="text-amber-300">0</strong>
                     </span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button id="btnSortRank" class="px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 transition border border-white/15">
+                    <button id="btnSortRank"
+                        class="px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 transition border border-white/15">
                         Urut Angka
                     </button>
-                    <button id="btnSortSuit" class="px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 transition border border-white/15">
+                    <button id="btnSortSuit"
+                        class="px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 transition border border-white/15">
                         Urut Suit
                     </button>
                 </div>
             </div>
 
             <!-- Baris Kartu Pemain -->
-            <div id="playerHand" class="card-scroll flex items-end gap-2 sm:gap-2.5 overflow-x-auto pb-3 pt-4 px-1 min-h-[124px] sm:min-h-[138px]">
+            <div id="playerHand"
+                class="card-scroll flex items-end gap-2 sm:gap-2.5 overflow-x-auto pb-3 pt-4 px-1 min-h-[124px] sm:min-h-[138px]">
                 <!-- Dirender oleh JS -->
             </div>
 
             <!-- Tombol Aksi -->
-            <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2 mt-2 pt-2.5 border-t border-white/10">
+            <div
+                class="flex flex-wrap items-center justify-center sm:justify-between gap-2 mt-2 pt-2.5 border-t border-white/10">
                 <div class="flex flex-wrap items-center justify-center gap-2">
-                    <button id="btnMeldHand" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                    <button id="btnMeldHand"
+                        class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed">
                         Turunkan Seri / Kembar
                     </button>
-                    <button id="btnClearSelect" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white/10 hover:bg-white/20 text-white active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                    <button id="btnClearSelect"
+                        class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white/10 hover:bg-white/20 text-white active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed">
                         Batal Pilih
                     </button>
                 </div>
-                <button id="btnDiscard" class="w-full sm:w-auto px-5 py-2 text-xs sm:text-sm font-extrabold rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-md active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                <button id="btnDiscard"
+                    class="w-full sm:w-auto px-5 py-2 text-xs sm:text-sm font-extrabold rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-md active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed">
                     Buang 1 Kartu (Selesai / Nutup)
                 </button>
             </div>
@@ -212,21 +257,29 @@
     </main>
 
     <!-- MODAL AKHIR RONDE / NUTUP & DENDA -->
-    <div id="gameOverModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
-        <div class="w-full max-w-2xl bg-slate-900 border border-amber-400/50 rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-            <div class="bg-gradient-to-r from-amber-600 to-emerald-700 px-5 py-4 text-center shrink-0">
+    <div id="gameOverModal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
+        <div
+            class="w-full max-w-2xl bg-slate-900 border border-amber-400/50 rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="relative bg-gradient-to-r from-amber-600 to-emerald-700 px-5 py-4 text-center shrink-0">
+                <button id="btnMinimizeModal"
+                    class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-black/30 hover:bg-black/50 text-white text-[11px] font-bold border border-white/25 transition">
+                    Lihat Kartu
+                </button>
                 <div class="text-3xl mb-1">🏆</div>
                 <h2 id="winnerTitle" class="text-xl font-extrabold text-white">Nutup!</h2>
                 <p id="winnerSubtitle" class="text-xs text-amber-100 mt-0.5">Permainan selesai.</p>
             </div>
             <div class="p-4 sm:p-5 space-y-4 text-sm overflow-y-auto">
-                <div id="penaltyBox" class="rounded-xl p-3 bg-rose-500/15 border border-rose-400/40 text-rose-100 text-xs sm:text-sm">
+                <div id="penaltyBox"
+                    class="rounded-xl p-3 bg-rose-500/15 border border-rose-400/40 text-rose-100 text-xs sm:text-sm">
                     <!-- Info denda -->
                 </div>
 
                 <!-- Tabel Skor Ronde Ini -->
                 <div>
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">Rincian Poin Ronde Ini</h3>
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">Rincian Poin Ronde
+                        Ini</h3>
                     <div class="overflow-x-auto rounded-xl border border-white/10">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead class="bg-black/40 text-slate-300">
@@ -248,23 +301,32 @@
 
                 <!-- Tabel Skor Kumulatif -->
                 <div>
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 mb-2">Skor Kumulatif (<span id="roundNumberText">Ronde 1</span>)</h3>
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 mb-2">Skor Kumulatif
+                        (<span id="roundNumberText">Ronde 1</span>)</h3>
                     <div id="cumulativeScoreList" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         <!-- Diisi JS -->
                     </div>
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-2 pt-1">
-                    <button id="btnNextRound" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-md transition">
+                    <button id="btnNextRound"
+                        class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-md transition">
                         Lanjut Ronde Berikutnya
                     </button>
-                    <button id="btnPlayAgain" class="sm:w-auto px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 transition">
+                    <button id="btnPlayAgain"
+                        class="sm:w-auto px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 transition">
                         Reset Permainan Baru
                     </button>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Tombol melayang untuk membuka kembali Pop-up Skor setelah ditutup sementara -->
+    <button id="btnReopenScore"
+        class="fixed bottom-4 right-4 z-40 hidden px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-2xl border border-amber-200 active:scale-95 transition">
+        Tampilkan Skor
+    </button>
 
     <script>
         /* =========================================================
@@ -292,7 +354,7 @@
             jokerIndicatorCard: null, // Ditaruh di bawah deck, tidak dimainkan
             jokerRank: null,          // Semua 4 suit rank ini jadi Joker
             discardPile: [],          // { card, byId, byName }
-            players: [],              // { id, name, isHuman, hand: [], lastTakenFrom: null }
+            players: [],              // { id, name, isHuman, hand: [], lastTakenFrom: [] }
             melds: [],                // { id, ownerId, ownerName, type: 'seri'|'kembar', cards: [] }
             turnIndex: 0,
             phase: 'draw',            // 'draw' | 'play' | 'gameover'
@@ -447,13 +509,11 @@
             const nonJokers = cards.filter(c => !isJoker(c));
             if (nonJokers.length === 0) return true;
             const targetRank = nonJokers[0].rank;
-            // Semua kartu non-joker harus angka sama (boleh lebih dari 4 kartu jika pakai Joker, misal KKKK + Joker)
             return nonJokers.every(c => c.rank === targetRank);
         }
 
         function checkNumberRun(nonJokers, jokerCount) {
             const ranks = nonJokers.map(c => c.rank).sort((a, b) => a - b);
-            // Cek duplikat angka
             for (let i = 1; i < ranks.length; i++) {
                 if (ranks[i] === ranks[i - 1]) return false;
             }
@@ -470,29 +530,23 @@
             const jokerCount = cards.length - nonJokers.length;
             if (nonJokers.length === 0) return true;
 
-            // Semua non-joker harus satu suit
             const suit = nonJokers[0].suit;
             if (!nonJokers.every(c => c.suit === suit)) return false;
 
-            // Kartu As (rank 1) tidak bisa masuk Seri
             if (nonJokers.some(c => c.rank === 1)) return false;
 
             const hasFace = nonJokers.some(c => c.rank >= 11);
             const hasNumber = nonJokers.some(c => c.rank >= 2 && c.rank <= 10);
 
-            // J, Q, K tidak boleh digabung dengan angka 2-10 (misal 10-J-Q tidak sah)
             if (hasFace && hasNumber) return false;
 
-            // Jika grup J, Q, K -> hanya boleh tepat 3 kartu (J-Q-K sama suit, boleh pakai Joker)
             if (hasFace) {
                 if (cards.length !== 3) return false;
                 const faceRanks = nonJokers.map(c => c.rank);
-                // Tidak boleh ada duplikat di antara J, Q, K
                 if (new Set(faceRanks).size !== faceRanks.length) return false;
                 return true;
             }
 
-            // Jika grup angka 2-10 -> minimal 3 kartu, bisa panjang (misal 2345, 678910)
             return checkNumberRun(nonJokers, jokerCount);
         }
 
@@ -533,7 +587,6 @@
             const others = hand.filter(c => c.id !== targetCard.id);
             const results = [];
 
-            // Cek semua pasangan 2 kartu dari tangan + targetCard (total 3 kartu)
             for (let i = 0; i < others.length; i++) {
                 for (let j = i + 1; j < others.length; j++) {
                     const combo = [targetCard, others[i], others[j]];
@@ -543,7 +596,6 @@
                     }
                 }
             }
-            // Prioritaskan Seri terlebih dahulu
             const seri = results.find(r => r.type === 'seri');
             if (seri) return seri;
             return results[0] || null;
@@ -578,14 +630,12 @@
                 state.roundNumber += 1;
             }
 
-            // 1. Buka 1 kartu sebagai penentu Joker dan taruh di bawah deck (tidak dimainkan)
             state.jokerIndicatorCard = state.deck.shift();
             state.jokerRank = state.jokerIndicatorCard.rank;
 
-            // 2. Siapkan pemain
             const botNames = ['Bot Budi', 'Bot Citra', 'Bot Doni'];
             state.players = [
-                { id: 0, name: 'Kamu', isHuman: true, hand: [], lastTakenFrom: null }
+                { id: 0, name: 'Kamu', isHuman: true, hand: [], lastTakenFrom: [] }
             ];
             for (let i = 1; i < state.playerCount; i++) {
                 state.players.push({
@@ -593,18 +643,16 @@
                     name: botNames[i - 1],
                     isHuman: false,
                     hand: [],
-                    lastTakenFrom: null
+                    lastTakenFrom: []
                 });
             }
 
-            // 3. Inisialisasi skor kumulatif jika belum ada
             state.players.forEach(p => {
                 if (state.cumulativeScores[p.name] === undefined) {
                     state.cumulativeScores[p.name] = 0;
                 }
             });
 
-            // 4. Bagikan 7 kartu awal ke setiap pemain
             for (let r = 0; r < 7; r++) {
                 for (let p of state.players) {
                     p.hand.push(state.deck.pop());
@@ -612,13 +660,13 @@
             }
             sortHand(state.players[0].hand, 'rank');
 
-            // 5. Buka 1 kartu buangan awal? Biarkan kosong agar pemain mulai dari Deck atau buang pertama
             state.turnIndex = 0;
             state.phase = 'draw';
 
             const modal = document.getElementById('gameOverModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            document.getElementById('btnReopenScore').classList.add('hidden');
 
             setStatus(`Ronde ${state.roundNumber} dimulai! Joker: Semua Angka ${RANK_LABELS[state.jokerRank]}. Giliran kamu: ambil dari Deck.`);
             render();
@@ -648,7 +696,7 @@
             const human = state.players[0];
             const card = state.deck.pop();
             human.hand.push(card);
-            human.lastTakenFrom = null;
+            human.lastTakenFrom = [];
             state.phase = 'play';
             state.selectedIds.clear();
             setStatus(`Kamu mengambil ${formatCard(card)} dari Deck. Opsional turunkan Seri/Kembar, lalu buang 1 kartu.`);
@@ -669,28 +717,27 @@
             const targetEntry = state.discardPile[discardIndex];
             const targetCard = targetEntry.card;
 
-            // Cek kombinasi yang bisa dibentuk bersama kartu di tangan
             const match = findMeldWithTarget(human.hand, targetCard);
             if (!match) {
                 setStatus(`Tidak bisa ambil ${formatCard(targetCard)}! Kamu belum punya 2 kartu di tangan yang membentuk Seri atau Kembar dengannya.`);
                 return;
             }
 
-            // Aturan krusial: Wajib Seri di meja dulu sebelum ambil Kembar (kecuali As)
             if (match.type === 'kembar' && !match.isAce && !hasSeriOnTable(0)) {
                 setStatus('Harus punya Seri di meja dulu sebelum ambil Kembar! (Kecuali kartu As)');
                 return;
             }
 
-            // Lolos validasi: ambil kartu target BESERTA semua kartu di belakangnya di buangan mengular
-            // Semua kartu yang diambil masuk ke tangan agar pemain bebas memilih kombinasi sendiri (misal 4 As)
+            // Ambil kartu target BESERTA semua kartu di belakangnya di buangan mengular
             const takenEntries = state.discardPile.splice(discardIndex);
             const takenCards = takenEntries.map(e => e.card);
 
             human.hand.push(...takenCards);
-            human.lastTakenFrom = { byName: targetEntry.byName, cardLabel: formatCard(targetCard) };
+            // Catat SEMUA pemain yang kartunya ikut terambil (kecuali diri sendiri)
+            human.lastTakenFrom = takenEntries
+                .filter(e => e.byId !== human.id)
+                .map(e => ({ byName: e.byName, cardLabel: formatCard(e.card) }));
 
-            // Otomatis pilih kartu target di tangan sebagai penanda visual
             state.selectedIds.clear();
             state.selectedIds.add(targetCard.id);
             state.phase = 'play';
@@ -716,7 +763,6 @@
                 setStatus('Kombinasi tidak sah! Seri: 3+ berurutan sama suit. Kembar: 3-4 angka sama beda suit.');
                 return;
             }
-            // Cek aturan Seri dulu sebelum Kembar saat turun manual (kecuali As)
             if (type === 'kembar' && !isAceKembar(selected) && !hasSeriOnTable(0)) {
                 setStatus('Harus punya Seri di meja dulu sebelum menurunkan Kembar! (Kecuali As)');
                 return;
@@ -750,7 +796,6 @@
             state.discardPile.push({ card: discarded, byId: human.id, byName: human.name });
             state.selectedIds.clear();
 
-            // Cek kondisi Nutup (semua kartu di tangan habis) atau Murni (7 kartu = 2 grup kembar)
             if (human.hand.length === 0) {
                 finishGame(human, discarded, false);
                 return;
@@ -783,7 +828,6 @@
         }
 
         function findBestMeldInHand(hand, playerId) {
-            // Cari Seri dulu
             for (let i = 0; i < hand.length; i++) {
                 for (let j = i + 1; j < hand.length; j++) {
                     for (let k = j + 1; k < hand.length; k++) {
@@ -792,7 +836,6 @@
                     }
                 }
             }
-            // Cari Kembar jika sudah ada Seri atau As
             for (let i = 0; i < hand.length; i++) {
                 for (let j = i + 1; j < hand.length; j++) {
                     for (let k = j + 1; k < hand.length; k++) {
@@ -811,7 +854,6 @@
             let tookFromDiscard = false;
             let log = '';
 
-            // 1. Coba ambil dari buangan mengular (dalam batas maxTakeDiscard)
             const startIdx = Math.max(0, state.discardPile.length - state.maxTakeDiscard);
             for (let i = state.discardPile.length - 1; i >= startIdx; i--) {
                 const entry = state.discardPile[i];
@@ -822,7 +864,10 @@
                     const usedIds = new Set(match.usedFromHand.map(c => c.id));
                     bot.hand = bot.hand.filter(c => !usedIds.has(c.id));
                     bot.hand.push(...extraCards);
-                    bot.lastTakenFrom = { byName: entry.byName, cardLabel: formatCard(entry.card) };
+                    // Catat SEMUA pemain yang kartunya ikut terambil (kecuali diri sendiri)
+                    bot.lastTakenFrom = takenEntries
+                        .filter(e => e.byId !== bot.id)
+                        .map(e => ({ byName: e.byName, cardLabel: formatCard(e.card) }));
                     state.melds.push({
                         id: `m_${uid++}`,
                         ownerId: bot.id,
@@ -837,18 +882,16 @@
                 }
             }
 
-            // 2. Jika tidak ambil buangan, ambil dari Deck
             if (!tookFromDiscard) {
                 if (state.deck.length === 0) {
                     finishGame(null, null, false);
                     return;
                 }
                 bot.hand.push(state.deck.pop());
-                bot.lastTakenFrom = null;
+                bot.lastTakenFrom = [];
                 log = `${bot.name} ambil Deck`;
             }
 
-            // 3. Coba turunkan kombinasi dari tangan
             let found = findBestMeldInHand(bot.hand, bot.id);
             while (found && bot.hand.length >= 4) {
                 const usedIds = new Set(found.combo.map(c => c.id));
@@ -864,7 +907,6 @@
                 found = findBestMeldInHand(bot.hand, bot.id);
             }
 
-            // 4. Wajib buang 1 kartu (hindari membuang Joker)
             let dIdx = bot.hand.findIndex(c => !isJoker(c));
             if (dIdx === -1) dIdx = 0;
             const [discarded] = bot.hand.splice(dIdx, 1);
@@ -893,24 +935,29 @@
 
             const isDeckEmpty = !winner;
             const penaltyAmount = closingCard ? getClosingPenalty(closingCard) : 0;
-            const penalizedName = (!isDeckEmpty && winner.lastTakenFrom) ? winner.lastTakenFrom.byName : null;
+
+            // Kumpulkan semua pemain unik yang kartunya ikut terambil pada giliran akhir pemenang
+            const takenList = (!isDeckEmpty && Array.isArray(winner.lastTakenFrom)) ? winner.lastTakenFrom : [];
+            const penalizedNames = new Set(takenList.map(item => item.byName));
 
             if (isDeckEmpty) {
                 document.getElementById('winnerTitle').textContent = `DECK HABIS!`;
                 document.getElementById('winnerSubtitle').textContent = `Tidak ada yang Nutup — perhitungan poin tetap dihitung tanpa denda.`;
             } else if (isMurni) {
                 document.getElementById('winnerTitle').textContent = `${winner.name} MURNI! ✨🏆`;
-                document.getElementById('winnerSubtitle').textContent = `7 kartu kembar 2 jenis (+250 bonus Murni + nilai kartu tangan) • Penutup: ${formatCard(closingCard)}`;
+                document.getElementById('winnerSubtitle').textContent = `7 kartu kembar 2 jenis (+250 bonus Murni + ${penaltyAmount} bonus tutup + nilai kartu tangan) • Penutup: ${formatCard(closingCard)}`;
             } else {
                 document.getElementById('winnerTitle').textContent = `${winner.name} NUTUP! 🎉`;
-                document.getElementById('winnerSubtitle').textContent = `Kartu penutup: ${formatCard(closingCard)} (Nilai denda: -${penaltyAmount} poin)`;
+                document.getElementById('winnerSubtitle').textContent = `Kartu penutup: ${formatCard(closingCard)} (Bonus tutup: +${penaltyAmount} / Denda: -${penaltyAmount} poin)`;
             }
 
             const penaltyBox = document.getElementById('penaltyBox');
             if (isDeckEmpty) {
                 penaltyBox.innerHTML = `ℹ️ <strong>DECK HABIS:</strong> Tidak ada pemain yang kena denda kartu tutupan karena ronde berakhir karena Deck kosong.`;
-            } else if (penalizedName) {
-                penaltyBox.innerHTML = `⚠️ <strong>DENDA KARTU TUTUPAN:</strong> Sebelum menyelesaikan ronde, ${winner.name} mengambil kartu <strong>${winner.lastTakenFrom.cardLabel}</strong> milik <strong>${penalizedName}</strong>. Maka <strong>${penalizedName}</strong> terkena denda <strong>-${penaltyAmount} poin</strong>.`;
+            } else if (penalizedNames.size > 0) {
+                const takenDesc = takenList.map(item => `<strong>${item.cardLabel}</strong> (${item.byName})`).join(', ');
+                const penalizedListStr = Array.from(penalizedNames).map(n => `<strong>${n}</strong>`).join(', ');
+                penaltyBox.innerHTML = `⚠️ <strong>DENDA KARTU TUTUPAN:</strong> Sebelum menyelesaikan ronde, ${winner.name} mengambil kartu ${takenDesc}. Maka ${penalizedListStr} masing-masing terkena denda <strong>-${penaltyAmount} poin</strong>.`;
             } else {
                 penaltyBox.innerHTML = `✅ Tidak ada pemain yang kena denda buangan karena ${winner.name} mengambil dari Deck pada giliran akhir.`;
             }
@@ -929,22 +976,23 @@
                 let meldPlus = 0;
                 let deadwoodMinus = 0;
                 let cardScore = 0;
+                const closingBonus = isWinner ? penaltyAmount : 0;
 
                 if (isWinnerMurni) {
                     const handPoints = getMurniHandPoints(p.hand);
                     hasSeri = true;
-                    meldPlus = 250 + handPoints + tablePoints;
+                    meldPlus = 250 + handPoints + tablePoints + closingBonus;
                     deadwoodMinus = 0;
                     cardScore = meldPlus;
                 } else {
                     const handBreakdown = findBestHandBreakdown(p.hand, tableSeri);
                     hasSeri = tableSeri || handBreakdown.hasSeriInHand;
-                    meldPlus = hasSeri ? (tablePoints + handBreakdown.meldPoints) : 0;
+                    meldPlus = hasSeri ? (tablePoints + handBreakdown.meldPoints + closingBonus) : closingBonus;
                     deadwoodMinus = hasSeri ? handBreakdown.deadwoodPoints : calcDeadwood(p.hand);
                     cardScore = meldPlus - deadwoodMinus;
                 }
 
-                const penaltyMinus = (penalizedName && p.name === penalizedName) ? penaltyAmount : 0;
+                const penaltyMinus = penalizedNames.has(p.name) ? penaltyAmount : 0;
                 const roundTotal = cardScore - penaltyMinus;
 
                 state.cumulativeScores[p.name] = (state.cumulativeScores[p.name] || 0) + roundTotal;
@@ -982,6 +1030,7 @@
             const m = document.getElementById('gameOverModal');
             m.classList.remove('hidden');
             m.classList.add('flex');
+            document.getElementById('btnReopenScore').classList.add('hidden');
         }
 
         /* =========================================================
@@ -1019,13 +1068,11 @@
         }
 
         function render() {
-            // Header Joker badge
             if (state.jokerRank) {
                 document.getElementById('jokerHeaderBadge').textContent = `Joker Ronde Ini: Semua Angka ${RANK_LABELS[state.jokerRank]} (★)`;
                 document.getElementById('jokerRankText').textContent = RANK_LABELS[state.jokerRank];
             }
 
-            // Lawan
             const oppArea = document.getElementById('opponentsArea');
             oppArea.innerHTML = '';
             state.players.slice(1).forEach(bot => {
@@ -1044,7 +1091,6 @@
                 oppArea.appendChild(d);
             });
 
-            // Deck & Kartu Joker di bawah deck
             document.getElementById('deckCount').textContent = state.deck.length;
             document.getElementById('deckBtn').disabled = !(state.turnIndex === 0 && state.phase === 'draw');
             const under = document.getElementById('jokerUnderDeck');
@@ -1053,7 +1099,6 @@
                 under.appendChild(createCardEl(state.jokerIndicatorCard, { small: false }));
             }
 
-            // Buangan Mengular
             document.getElementById('discardRuleHint').textContent = `Maksimal ${state.maxTakeDiscard} kartu terakhir bisa diambil (garis biru)`;
             const snake = document.getElementById('snakeDiscardArea');
             snake.innerHTML = '';
@@ -1079,7 +1124,6 @@
                 });
             }
 
-            // Melds di meja
             const mySeriBadge = document.getElementById('mySeriBadge');
             if (hasSeriOnTable(0)) {
                 mySeriBadge.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40';
@@ -1111,7 +1155,6 @@
                 });
             }
 
-            // Tangan pemain
             const human = state.players[0];
             const handEl = document.getElementById('playerHand');
             handEl.innerHTML = '';
@@ -1132,10 +1175,9 @@
                 handEl.appendChild(cardEl);
             });
 
-            // Status phase & tombol
             document.getElementById('phaseBadge').textContent =
                 state.phase === 'gameover' ? 'Selesai' :
-                state.turnIndex === 0 ? (state.phase === 'draw' ? 'Ambil Kartu' : 'Turun / Buang') : 'Giliran Bot';
+                    state.turnIndex === 0 ? (state.phase === 'draw' ? 'Ambil Kartu' : 'Turun / Buang') : 'Giliran Bot';
 
             document.getElementById('btnMeldHand').disabled = !isMyPlay || state.selectedIds.size < 3;
             document.getElementById('btnDiscard').disabled = !isMyPlay || state.selectedIds.size !== 1;
@@ -1157,7 +1199,21 @@
         document.getElementById('btnSortRank').addEventListener('click', () => { sortHand(state.players[0].hand, 'rank'); render(); });
         document.getElementById('btnSortSuit').addEventListener('click', () => { sortHand(state.players[0].hand, 'suit'); render(); });
 
+        document.getElementById('btnMinimizeModal').addEventListener('click', () => {
+            const m = document.getElementById('gameOverModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+            document.getElementById('btnReopenScore').classList.remove('hidden');
+        });
+        document.getElementById('btnReopenScore').addEventListener('click', () => {
+            const m = document.getElementById('gameOverModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            document.getElementById('btnReopenScore').classList.add('hidden');
+        });
+
         startGame(true);
     </script>
 </body>
+
 </html>
