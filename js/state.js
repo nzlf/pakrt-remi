@@ -1,6 +1,8 @@
 /* =========================================================
    STATE PERMAINAN LOKAL
 ========================================================= */
+import { isAceKembar } from './rules.js';
+
 let uid = 1;
 
 export function nextUid() {
@@ -26,7 +28,7 @@ export const state = {
 };
 
 export function hasSeriOnTable(playerId) {
-    return state.melds.some(m => m.ownerId === playerId && m.type === 'seri');
+    return state.melds.some(m => m.ownerId === playerId && (m.type === 'seri' || isAceKembar(m.cards, state.jokerRank)));
 }
 
 export function hasAnyMeldOnTable(playerId) {

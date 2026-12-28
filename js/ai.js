@@ -4,9 +4,7 @@
 import { state, nextUid, hasSeriOnTable, hasAnyMeldOnTable } from './state.js';
 import {
     isJoker,
-    isValidSeri,
-    isValidKembar,
-    isAceKembar,
+    getMeldType,
     orderSeriCards,
     findMeldWithTarget,
     isMurniHand,
@@ -19,7 +17,7 @@ export function findBestMeldInHand(hand, playerId) {
         for (let j = i + 1; j < hand.length; j++) {
             for (let k = j + 1; k < hand.length; k++) {
                 const combo = [hand[i], hand[j], hand[k]];
-                if (isValidSeri(combo, jokerRank)) return { type: 'seri', combo };
+                if (getMeldType(combo, jokerRank) === 'seri') return { type: 'seri', combo };
             }
         }
     }
@@ -27,7 +25,7 @@ export function findBestMeldInHand(hand, playerId) {
         for (let j = i + 1; j < hand.length; j++) {
             for (let k = j + 1; k < hand.length; k++) {
                 const combo = [hand[i], hand[j], hand[k]];
-                if (isValidKembar(combo, jokerRank) && (hasSeriOnTable(playerId) || isAceKembar(combo, jokerRank))) {
+                if (getMeldType(combo, jokerRank) === 'kembar' && hasSeriOnTable(playerId)) {
                     return { type: 'kembar', combo };
                 }
             }

@@ -319,7 +319,7 @@ function finishGame(winner, closingCard, isMurni = false) {
         const isWinner = winner && p.id === winner.id;
         const isWinnerMurni = isMurni && isWinner;
         const tableMelds = state.melds.filter(m => m.ownerId === p.id);
-        const tableSeri = tableMelds.some(m => m.type === 'seri');
+        const tableSeri = tableMelds.some(m => m.type === 'seri' || isAceKembar(m.cards, jokerRank));
         const tablePoints = tableMelds.reduce((sum, m) => sum + getMeldPoints(m.cards, jokerRank), 0);
 
         let hasSeri = false;

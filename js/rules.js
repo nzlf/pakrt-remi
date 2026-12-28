@@ -141,7 +141,7 @@ export function isValidSeri(cards, jokerRank) {
 
 export function getMeldType(cards, jokerRank) {
     if (isValidSeri(cards, jokerRank)) return 'seri';
-    if (isValidKembar(cards, jokerRank)) return 'kembar';
+    if (isValidKembar(cards, jokerRank)) return isAceKembar(cards, jokerRank) ? 'seri' : 'kembar';
     return null;
 }
 
@@ -203,7 +203,8 @@ export function generateValidMelds(cards, jokerRank) {
             const minJ = Math.max(0, 3 - sub.length);
             for (let j = minJ; j <= jokerCount; j++) {
                 const combo = sub.concat(jokers.slice(0, j));
-                melds.push({ combo, type: 'kembar', points: getMeldPoints(combo, jokerRank) });
+                const type = isAceKembar(combo, jokerRank) ? 'seri' : 'kembar';
+                melds.push({ combo, type, points: getMeldPoints(combo, jokerRank) });
             }
         }
     });
