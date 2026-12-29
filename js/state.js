@@ -24,6 +24,7 @@ export const state = {
     phase: 'draw',            // 'draw' | 'play' | 'gameover'
     selectedIds: new Set(),
     mustMeldCardId: null,     // ID kartu target buangan mengular yang wajib diturunkan dulu
+    mustMeldOriginalHandIds: null, // Set ID kartu tangan asli sebelum ambil buangan mengular (min 2 wajib dipakai)
     aiTimer: null
 };
 

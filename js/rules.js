@@ -336,28 +336,56 @@ export function findBestHandBreakdown(hand, alreadyHasSeriOnTable, jokerRank) {
     };
 }
 
-/* Mencari kombinasi terbaik di tangan yang wajib menyertakan kartu target.
+/* Mencari kombinasi terbaik yang wajib menyertakan kartu target DAN minimal 2 kartu
+   dari tangan asli (kartu di belakang target pada buangan mengular bersifat opsional).
    Memprioritaskan: Seri > Kembar (sesuai syarat), Joker paling sedikit, lalu poin tertinggi. */
-export function findMeldWithTarget(hand, targetCard, jokerRank, enforceSeriRule = false, hasSeri = true) {
-    const others = hand.filter(c => c.id !== targetCard.id);
+export function findMeldWithTarget(
+    hand,
+    targetCard,
+    jokerRank,
+    enforceSeriRule = false,
+    hasSeri = true,
+    extraCards = [],
+    minRemaining = 0
+) {
+    const cleanExtras = extraCards.filter(c => c.id !== targetCard.id);
+    const totalSubsets = 1 << cleanExtras.length;
     const results = [];
 
-    for (let i = 0; i < others.length; i++) {
-        for (let j = i + 1; j < others.length; j++) {
-            const combo = [targetCard, others[i], others[j]];
-            const type = getMeldType(combo, jokerRank);
-            if (!type) continue;
-            const ace = isAceKembar(combo, jokerRank);
-            if (enforceSeriRule && type === 'kembar' && !ace && !hasSeri) continue;
-            const jokerUsed = [others[i], others[j]].filter(c => isJoker(c, jokerRank)).length;
-            results.push({
-                type,
-                combo,
-                usedFromHand: [others[i], others[j]],
-                isAce: ace,
-                jokerUsed,
-                points: getMeldPoints(combo, jokerRank)
-            });
+    for (let mask = 0; mask < totalSubsets; mask++) {
+        const extraSub = [];
+        for (let b = 0; b < cleanExtras.length; b++) {
+            if (mask & (1 << b)) extraSub.push(cleanExtras[b]);
+        }
+
+        for (let i = 0; i < hand.length; i++) {
+            if (hand[i].id === targetCard.id) continue;
+            for (let j = i + 1; j < hand.length; j++) {
+                if (hand[j].id === targetCard.id) continue;
+
+                const usedFromHand = [hand[i], hand[j]];
+                const combo = [targetCard, ...extraSub, ...usedFromHand];
+                const type = getMeldType(combo, jokerRank);
+                if (!type) continue;
+
+                const ace = isAceKembar(combo, jokerRank);
+                if (enforceSeriRule && type === 'kembar' && !ace && !hasSeri) continue;
+
+                const remainingAfterMeld = (hand.length - usedFromHand.length) + (cleanExtras.length - extraSub.length);
+                if (remainingAfterMeld < minRemaining) continue;
+
+                const jokerUsed = [...extraSub, ...usedFromHand].filter(c => isJoker(c, jokerRank)).length;
+                results.push({
+                    type,
+                    combo,
+                    usedFromHand,
+                    usedFromExtra: extraSub,
+                    isAce: ace,
+                    jokerUsed,
+                    remainingAfterMeld,
+                    points: getMeldPoints(combo, jokerRank)
+                });
+            }
         }
     }
     if (results.length === 0) return null;
@@ -371,7 +399,7 @@ export function findMeldWithTarget(hand, targetCard, jokerRank, enforceSeriRule 
         if (a.jokerUsed !== b.jokerUsed) return a.jokerUsed - b.jokerUsed;
         // Lalu utamakan Seri dibanding Kembar
         if (a.type !== b.type) return a.type === 'seri' ? -1 : 1;
-        // Lalu poin tertinggi
+        // Lalu poin tertinggi (termasuk seri lebih panjang)
         return b.points - a.points;
     });
     return results[0];

@@ -43,14 +43,13 @@ export function runBotTurn(bot, { setStatus, onNextTurn, onFinishGame }) {
     const startIdx = Math.max(0, state.discardPile.length - state.maxTakeDiscard);
     for (let i = state.discardPile.length - 1; i >= startIdx; i--) {
         const entry = state.discardPile[i];
-        const match = findMeldWithTarget(bot.hand, entry.card, jokerRank, true, hasSeriOnTable(bot.id));
-        const extraCount = state.discardPile.length - 1 - i;
-        if (match && (bot.hand.length - match.usedFromHand.length + extraCount >= 1)) {
+        const extraCardsPreview = state.discardPile.slice(i + 1).map(e => e.card);
+        const match = findMeldWithTarget(bot.hand, entry.card, jokerRank, true, hasSeriOnTable(bot.id), extraCardsPreview, 1);
+        if (match) {
             const takenEntries = state.discardPile.splice(i);
             const extraCards = takenEntries.slice(1).map(e => e.card);
-            const usedIds = new Set(match.usedFromHand.map(c => c.id));
-            bot.hand = bot.hand.filter(c => !usedIds.has(c.id));
-            bot.hand.push(...extraCards);
+            const usedIds = new Set(match.combo.map(c => c.id));
+            bot.hand = bot.hand.concat(extraCards).filter(c => !usedIds.has(c.id));
             // Catat SEMUA pemain yang kartunya ikut terambil (kecuali diri sendiri)
             bot.lastTakenFrom = takenEntries
                 .filter(e => e.byId !== bot.id)

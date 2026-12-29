@@ -62,6 +62,7 @@ function startGame(resetCumulative = true) {
     state.melds = [];
     state.selectedIds.clear();
     state.mustMeldCardId = null;
+    state.mustMeldOriginalHandIds = null;
 
     if (resetCumulative) {
         state.roundNumber = 1;
@@ -130,6 +131,7 @@ function handleDrawDeck() {
     state.phase = 'play';
     state.selectedIds.clear();
     state.mustMeldCardId = null;
+    state.mustMeldOriginalHandIds = null;
     setStatus(`Kamu mengambil ${formatCard(card, state.jokerRank)} dari Deck. Opsional turunkan Seri/Kembar, lalu buang 1 kartu.`);
     renderUI();
 }
@@ -147,25 +149,25 @@ function handleTakeDiscard(discardIndex) {
     const human = state.players[0];
     const targetEntry = state.discardPile[discardIndex];
     const targetCard = targetEntry.card;
+    const extraCardsPreview = state.discardPile.slice(discardIndex + 1).map(e => e.card);
     const jokerRank = state.jokerRank;
 
-    const match = findMeldWithTarget(human.hand, targetCard, jokerRank, true, hasSeriOnTable(0));
+    const match = findMeldWithTarget(human.hand, targetCard, jokerRank, true, hasSeriOnTable(0), extraCardsPreview, 1);
     if (!match) {
-        const rawMatch = findMeldWithTarget(human.hand, targetCard, jokerRank, false);
+        const rawMatch = findMeldWithTarget(human.hand, targetCard, jokerRank, false, true, extraCardsPreview, 0);
         if (rawMatch && rawMatch.type === 'kembar' && !rawMatch.isAce && !hasSeriOnTable(0)) {
             setStatus('Harus punya Seri di meja dulu sebelum ambil Kembar! (Kecuali kartu As)');
+        } else if (rawMatch) {
+            setStatus('Tidak bisa ambil! Setelah kombinasi wajib diturunkan, wajib tersisa minimal 1 kartu di tangan untuk dibuang.');
         } else {
-            setStatus(`Tidak bisa ambil ${formatCard(targetCard, jokerRank)}! Kamu belum punya 2 kartu di tangan yang membentuk Seri atau Kembar dengannya.`);
+            const tailHint = extraCardsPreview.length > 0 ? ' (boleh dibantu kartu di belakangnya)' : '';
+            setStatus(`Tidak bisa ambil ${formatCard(targetCard, jokerRank)}! Kamu butuh minimal 2 kartu dari tangan asli yang membentuk Seri atau Kembar dengan ${formatCard(targetCard, jokerRank)}${tailHint}.`);
         }
         return;
     }
 
-    // Wajib menyisakan minimal 1 kartu di tangan untuk dibuang setelah kartu target diturunkan
-    const extraCount = total - 1 - discardIndex;
-    if (human.hand.length - match.usedFromHand.length + extraCount < 1) {
-        setStatus('Tidak bisa ambil! Setelah kartu target diturunkan, wajib tersisa minimal 1 kartu di tangan untuk dibuang.');
-        return;
-    }
+    // Simpan ID kartu tangan asli sebelum ambil buangan (wajib minimal 2 dipakai di meld pertama)
+    state.mustMeldOriginalHandIds = new Set(human.hand.map(c => c.id));
 
     // Ambil kartu target BESERTA semua kartu di belakangnya di buangan mengular ke tangan
     const takenEntries = state.discardPile.splice(discardIndex);
@@ -186,12 +188,12 @@ function handleTakeDiscard(discardIndex) {
     state.phase = 'play';
 
     const extraMsg = extraCards.length > 0
-        ? ` (+${extraCards.map(c => formatCard(c, jokerRank)).join(', ')} ikut masuk ke tangan dan bebas dipakai atau dibuang)`
+        ? ` (+${extraCards.map(c => formatCard(c, jokerRank)).join(', ')} ikut masuk ke tangan dan opsional dipakai atau dibuang)`
         : '';
     const priorityMsg = hasSeriOnTable(0)
         ? 'kombinasi bebas yang sah (Seri atau Kembar)'
         : 'prioritas kombinasi Seri terlebih dahulu (kecuali Kembar As)';
-    setStatus(`Berhasil ambil ${formatCard(targetCard, jokerRank)} (buangan ${targetEntry.byName})${extraMsg}. WAJIB turunkan ${formatCard(targetCard, jokerRank)} dengan ${priorityMsg} sebelum membuang 1 kartu.`);
+    setStatus(`Berhasil ambil ${formatCard(targetCard, jokerRank)} (buangan ${targetEntry.byName})${extraMsg}. WAJIB turunkan ${formatCard(targetCard, jokerRank)} bersama minimal 2 kartu dari tangan asli dengan ${priorityMsg} sebelum membuang 1 kartu.`);
     renderUI();
 }
 
@@ -214,6 +216,13 @@ function handleMeldFromHand() {
         setStatus(`Wajib menyertakan kartu ${reqCard ? formatCard(reqCard, jokerRank) : 'target'} yang baru diambil dari buangan mengular dalam kombinasi pertama ini!`);
         return;
     }
+    if (state.mustMeldCardId && state.mustMeldOriginalHandIds) {
+        const usedOriginalCount = selected.filter(c => state.mustMeldOriginalHandIds.has(c.id)).length;
+        if (usedOriginalCount < 2) {
+            setStatus('Wajib memakai minimal 2 kartu dari tangan asli dalam kombinasi pertama bersama kartu yang diambil dari buangan mengular!');
+            return;
+        }
+    }
     if (type === 'kembar' && !isAceKembar(selected, jokerRank) && !hasSeriOnTable(0)) {
         setStatus('Harus punya Seri di meja dulu sebelum menurunkan Kembar! (Kecuali As)');
         return;
@@ -226,7 +235,10 @@ function handleMeldFromHand() {
     const clearedMustMeld = state.mustMeldCardId && state.selectedIds.has(state.mustMeldCardId);
     human.hand = human.hand.filter(c => !state.selectedIds.has(c.id));
     state.selectedIds.clear();
-    if (clearedMustMeld) state.mustMeldCardId = null;
+    if (clearedMustMeld) {
+        state.mustMeldCardId = null;
+        state.mustMeldOriginalHandIds = null;
+    }
     state.melds.push({
         id: `m_${nextUid()}`,
         ownerId: 0,
@@ -302,6 +314,7 @@ function nextTurn() {
 function finishGame(winner, closingCard, isMurni = false) {
     state.phase = 'gameover';
     state.mustMeldCardId = null;
+    state.mustMeldOriginalHandIds = null;
     if (state.aiTimer) {
         clearTimeout(state.aiTimer);
         state.aiTimer = null;
