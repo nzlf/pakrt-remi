@@ -43,6 +43,22 @@ export function render({ onTakeDiscard, onToggleSelect } = {}) {
         document.getElementById('jokerRankText').textContent = RANK_LABELS[state.jokerRank];
     }
 
+    const liveRoundBadge = document.getElementById('liveRoundBadge');
+    const liveScoreList = document.getElementById('liveScoreList');
+    if (liveRoundBadge && liveScoreList) {
+        liveRoundBadge.textContent = `Ronde ${state.roundNumber}`;
+        liveScoreList.innerHTML = state.players.map(p => {
+            const total = state.cumulativeScores[p.name] || 0;
+            const colorClass = total > 0 ? 'text-emerald-300' : (total < 0 ? 'text-rose-400' : 'text-slate-200');
+            return `
+                <div class="px-2.5 py-1 rounded-lg bg-black/40 border ${p.isHuman ? 'border-amber-400/40' : 'border-white/10'} flex items-center gap-1.5 text-xs">
+                    <span class="font-semibold ${p.isHuman ? 'text-amber-200' : 'text-slate-300'}">${p.name}</span>
+                    <span class="font-extrabold ${colorClass}">${total > 0 ? '+' : ''}${total}</span>
+                </div>
+            `;
+        }).join('');
+    }
+
     const oppArea = document.getElementById('opponentsArea');
     oppArea.innerHTML = '';
     state.players.slice(1).forEach(bot => {
